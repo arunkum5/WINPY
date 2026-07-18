@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>WINPY Photobooth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#1B0F2E;
+    --bg-panel:#271748;
+    --line: rgba(255,255,255,0.12);
+    --cream:#FBF3E7;
+    --cream-dim: rgba(251,243,231,0.68);
+    --gold:#F4B942;
+    --coral:#FF6F61;
+    --violet:#8E5CF7;
+    --mint:#3FD6A8;
+
+    --diwali-a:#FF7A3D; --diwali-b:#C0392B; --diwali-c:#F4B942;
+    --xmas-a:#1F8A57; --xmas-b:#C0392B; --xmas-c:#FBF3E7;
+    --party-a:#8E5CF7; --party-b:#FF6F61; --party-c:#F4B942;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; }
+  body{
+    min-height:100vh;
+    font-family:'Inter', sans-serif;
+    color:var(--cream);
+    background:
+      radial-gradient(ellipse 600px 380px at 15% -5%, rgba(244,185,66,0.16), transparent 60%),
+      radial-gradient(ellipse 600px 500px at 105% 15%, rgba(142,92,247,0.20), transparent 60%),
+      radial-gradient(ellipse 500px 400px at 50% 110%, rgba(255,111,97,0.14), transparent 60%),
+      var(--bg-deep);
+    display:flex; flex-direction:column; align-items:center;
+    padding: 0 16px 40px;
+  }
+
+  .display{ font-family:'Baloo 2', sans-serif; font-weight:700; }
+
+  /* ---------- HEADER ---------- */
+  header{
+    width:100%; max-width:480px;
+    text-align:center;
+    padding: 22px 0 18px;
+  }
+  header .brand-line{
+    font-family:'Baloo 2', sans-serif; font-weight:700;
+    font-size: clamp(20px, 5.5vw, 26px);
+    color:var(--cream);
+  }
+  header .brand-line .hotel{ color:var(--gold); }
+  header .sub{
+    font-size:12.5px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--cream-dim); margin-top:4px; font-weight:500;
+  }
+
+  /* ---------- CARD ---------- */
+  .card{
+    width:100%; max-width:480px;
+    background: var(--bg-panel);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding: 28px 22px 26px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    text-align:center;
+  }
+
+  .step{ display:none; animation: fadeIn .35s ease; }
+  .step.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- WELCOME ---------- */
+  .welcome-emoji{ font-size:56px; line-height:1; margin-bottom:6px; }
+  .welcome-title{
+    font-size: clamp(22px, 6vw, 30px);
+    margin: 6px 0 10px;
+  }
+  .welcome-text{
+    color:var(--cream-dim); font-size:14.5px; line-height:1.6;
+    max-width:340px; margin:0 auto 26px;
+  }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-family:'Baloo 2', sans-serif; font-weight:600; font-size:16px;
+    padding:16px 28px; border-radius:50px; border:none; cursor:pointer;
+    min-height:52px;
+    transition: transform .15s ease, box-shadow .15s ease;
+    width:100%;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{
+    background: linear-gradient(135deg, var(--gold), var(--coral));
+    color:#241033;
+    box-shadow: 0 10px 26px rgba(244,185,66,0.28);
+  }
+  .btn-ghost{
+    background:transparent; color:var(--cream);
+    border:1.5px solid var(--line);
+  }
+  .btn-ghost:hover{ border-color:var(--gold); }
+  .btn-row{ display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+
+  #fileInput{ display:none; }
+
+  /* ---------- UPLOADING ---------- */
+  .loader-wrap{ padding: 30px 0 14px; }
+  .sparkle-spinner{
+    width:64px; height:64px; margin:0 auto 22px;
+    border-radius:50%;
+    border: 4px solid rgba(255,255,255,0.14);
+    border-top-color: var(--gold);
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .loader-text{ font-family:'Baloo 2',sans-serif; font-size:19px; color:var(--gold); }
+  .loader-sub{ color:var(--cream-dim); font-size:13px; margin-top:6px; }
+
+  /* ---------- SUCCESS ---------- */
+  .success-emoji{ font-size:52px; margin-bottom:8px; }
+  .success-title{ font-size: clamp(20px, 5.5vw, 26px); margin-bottom:8px; }
+  .success-text{ color:var(--cream-dim); font-size:14px; margin-bottom:24px; }
+
+  /* ---------- FRAME SELECTION ---------- */
+  .frame-heading{ font-size:19px; margin-bottom:16px; }
+
+  .preview-stage{
+    position:relative;
+    width:100%; max-width:320px;
+    aspect-ratio: 3/4;
+    margin: 0 auto 20px;
+    border-radius:14px;
+    overflow:hidden;
+    background:#0f0820;
+    border: 6px solid transparent;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .preview-stage img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .preview-stage .frame-corner{
+    position:absolute; font-size:26px; pointer-events:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.4));
+  }
+  .preview-stage .fc-tl{ top:6px; left:6px; }
+  .preview-stage .fc-tr{ top:6px; right:6px; }
+  .preview-stage .fc-bl{ bottom:34px; left:6px; }
+  .preview-stage .fc-br{ bottom:34px; right:6px; }
+  .preview-stage .bottom-strip{
+    position:absolute; left:0; right:0; bottom:0;
+    padding:6px 10px;
+    background: rgba(0,0,0,0.55);
+    font-family:'Baloo 2', sans-serif; font-weight:600;
+    font-size:12px; color:#fff;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+
+  .frame-diwali{ border-color:var(--diwali-c); background: linear-gradient(135deg,var(--diwali-a),var(--diwali-b)); }
+  .frame-xmas{ border-color:var(--xmas-c); background: linear-gradient(135deg,var(--xmas-a),var(--xmas-b)); }
+  .frame-party{ border-color:var(--party-c); background: linear-gradient(135deg,var(--party-a),var(--party-b)); }
+  .frame-none{ border-color:var(--line); }
+
+  .frame-options{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+    margin-bottom:22px;
+  }
+  .frame-opt{
+    background:#1B1130; border:1.5px solid var(--line); border-radius:12px;
+    padding:10px 4px; cursor:pointer; font-size:11px; color:var(--cream-dim);
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    transition: all .15s ease;
+  }
+  .frame-opt .emoji{ font-size:20px; }
+  .frame-opt.selected{ border-color:var(--gold); background: rgba(244,185,66,0.12); color:var(--cream); }
+
+  /* ---------- PRINT DONE ---------- */
+  .print-emoji{ font-size:52px; margin-bottom:8px; }
+
+  canvas{ display:none; }
+
+  footer{
+    margin-top:22px; font-size:11px; color:var(--cream-dim); text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand-line"><span class="hotel" id="hotelNameHeader">Demo</span> - WINPY Photobooth</div>
+  <div class="sub">Create · Preserve · Cherish</div>
+</header>
+
+<div class="card">
+
+  <!-- STEP 1: WELCOME -->
+  <div class="step active" id="step-welcome">
+    <div class="welcome-emoji">📸</div>
+    <div class="welcome-title display" id="welcomeTitle">Create Your Memory</div>
+    <p class="welcome-text">You're at the <strong id="welcomeHotel">Demo</strong> Photobooth. Upload a photo from your gallery and we'll help you turn it into a keepsake to take home.</p>
+    <button class="btn btn-primary" id="pickPhotoBtn">📁 Upload Photo from Gallery</button>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <!-- STEP 2: UPLOADING -->
+  <div class="step" id="step-uploading">
+    <div class="loader-wrap">
+      <div class="sparkle-spinner"></div>
+      <div class="loader-text display">Preserving your memories...</div>
+      <div class="loader-sub">Just a moment ✨</div>
+    </div>
+  </div>
+
+  <!-- STEP 3: SUCCESS -->
+  <div class="step" id="step-success">
+    <div class="success-emoji">💛</div>
+    <div class="success-title display">Your memories are now engraved ✨</div>
+    <p class="success-text">Safely collected. Let's make it beautiful.</p>
+    <button class="btn btn-primary" id="continueToFrameBtn">Continue →</button>
+  </div>
+
+  <!-- STEP 4: FRAME SELECTION -->
+  <div class="step" id="step-frame">
+    <div class="frame-heading display">Pick a frame to treasure this moment</div>
+
+    <div class="preview-stage frame-none" id="previewStage">
+      <img id="previewImg" src="" alt="your photo">
+      <div class="bottom-strip" id="bottomStrip" style="display:none;">
+        <span id="stripHotel">Hotel</span>
+        <span id="stripDate">--/--/----</span>
+      </div>
+    </div>
+
+    <div class="frame-options">
+      <div class="frame-opt selected" data-frame="none">
+        <span class="emoji">🚫</span> None
+      </div>
+      <div class="frame-opt" data-frame="diwali">
+        <span class="emoji">🪔</span> Diwali
+      </div>
+      <div class="frame-opt" data-frame="xmas">
+        <span class="emoji">🎄</span> Christmas
+      </div>
+      <div class="frame-opt" data-frame="party">
+        <span class="emoji">🎉</span> Celebration
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="printBtn">🖨️ Print My Memory</button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="reuploadBtn">↺ Choose a Different Photo</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: PRINTED -->
+  <div class="step" id="step-printed">
+    <div class="print-emoji">🖼️</div>
+    <div class="success-title display">Printed!</div>
+    <p class="success-text">Your memory is safely preserved with <strong id="printedHotel">Demo</strong>. 💛</p>
+    <button class="btn btn-ghost" id="startOverBtn">↺ Start Over</button>
+  </div>
+
+</div>
+
+<footer id="footerTag">WINPY Photobooth · Demo</footer>
+
+<canvas id="printCanvas"></canvas>
+
+<script>
+(function(){
+
+  // ---------------------------------------------------------------
+  // Resolve hotel name from subdomain (e.g. itc.trustwork.com -> "itc")
+  // Falls back to ?hotel= query param for local testing.
+  // ---------------------------------------------------------------
+  const KNOWN_NAMES = { itc: 'ITC', cisco: 'CISCO', ashoka: 'Ashoka', minda: 'Minda' };
+
+  function resolveHotel(){
+    const host = window.location.hostname;
+    const parts = host.split('.');
+    let key = null;
+    if (parts.length >= 3 && parts[0] !== 'www') key = parts[0];
+    if (!key) {
+      const params = new URLSearchParams(window.location.search);
+      key = params.get('hotel');
+    }
+    key = (key || 'demo').toLowerCase();
+    const display = KNOWN_NAMES[key] || (key.charAt(0).toUpperCase() + key.slice(1));
+    return { key, display };
+  }
+
+  const hotel = resolveHotel();
+  document.getElementById('hotelNameHeader').textContent = hotel.display;
+  document.getElementById('welcomeHotel').textContent = hotel.display;
+  document.getElementById('welcomeTitle').textContent = `Create Your Memory`;
+  document.getElementById('stripHotel').textContent = hotel.display;
+  document.getElementById('printedHotel').textContent = hotel.display;
+  document.getElementById('footerTag').textContent = `WINPY Photobooth · ${hotel.display}`;
+
+  // ---------------------------------------------------------------
+  // Step navigation
+  // ---------------------------------------------------------------
+  const steps = ['welcome','uploading','success','frame','printed'];
+  function goTo(name){
+    steps.forEach(s => document.getElementById('step-' + s).classList.toggle('active', s === name));
+  }
+
+  const fileInput = document.getElementById('fileInput');
+  const pickPhotoBtn = document.getElementById('pickPhotoBtn');
+  const previewImg = document.getElementById('previewImg');
+  const previewStage = document.getElementById('previewStage');
+  const bottomStrip = document.getElementById('bottomStrip');
+  const stripDate = document.getElementById('stripDate');
+
+  let uploadedImageDataUrl = null;
+  let selectedFrame = 'none';
+
+  pickPhotoBtn.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    goTo('uploading');
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      uploadedImageDataUrl = e.target.result;
+
+      const formData = new FormData();
+      formData.append('photo', file);
+
+      fetch(`/api/upload?hotel=${encodeURIComponent(hotel.key)}`, {
+        method: 'POST',
+        body: formData
+      })
+      .then(r => r.json())
+      .then(() => {
+        // small delay so "Preserving your memories..." feels intentional, not instant
+        setTimeout(() => goTo('success'), 700);
+      })
+      .catch(() => {
+        // Even if the network call fails, don't block the demo flow —
+        // the photo is already captured locally for the frame/print step.
+        setTimeout(() => goTo('success'), 700);
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('continueToFrameBtn').addEventListener('click', () => {
+    previewImg.src = uploadedImageDataUrl;
+    const now = new Date();
+    stripDate.textContent = now.toLocaleDateString() + ' · ' + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    goTo('frame');
+  });
+
+  document.getElementById('reuploadBtn').addEventListener('click', () => {
+    fileInput.value = '';
+    goTo('welcome');
+  });
+
+  document.getElementById('startOverBtn').addEventListener('click', () => {
+    fileInput.value = '';
+    uploadedImageDataUrl = null;
+    selectedFrame = 'none';
+    document.querySelectorAll('.frame-opt').forEach(el => el.classList.remove('selected'));
+    document.querySelector('.frame-opt[data-frame="none"]').classList.add('selected');
+    previewStage.className = 'preview-stage frame-none';
+    document.querySelectorAll('.frame-corner').forEach(el => el.remove());
+    bottomStrip.style.display = 'none';
+    goTo('welcome');
+  });
+
+  // ---------------------------------------------------------------
+  // Frame selection
+  // ---------------------------------------------------------------
+  const FRAME_CORNERS = {
+    none:   [],
+    diwali: ['🪔','🪔','🪔','🪔'],
+    xmas:   ['❄️','🎄','🎄','❄️'],
+    party:  ['🎉','🎊','🎊','🎉'],
+  };
+
+  document.querySelectorAll('.frame-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.frame-opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      selectedFrame = opt.dataset.frame;
+
+      previewStage.className = 'preview-stage frame-' + selectedFrame;
+      document.querySelectorAll('.frame-corner').forEach(el => el.remove());
+
+      const corners = FRAME_CORNERS[selectedFrame];
+      if (corners.length){
+        const positions = ['fc-tl','fc-tr','fc-bl','fc-br'];
+        corners.forEach((emoji, i) => {
+          const span = document.createElement('span');
+          span.className = 'frame-corner ' + positions[i];
+          span.textContent = emoji;
+          previewStage.appendChild(span);
+        });
+        bottomStrip.style.display = 'flex';
+      } else {
+        bottomStrip.style.display = 'none';
+      }
+    });
+  });
+
+  // ---------------------------------------------------------------
+  // Print: composite photo + frame + hotel/date text onto a canvas,
+  // send the final image to the server as the "printed" copy.
+  // ---------------------------------------------------------------
+  const FRAME_COLORS = {
+    none:   null,
+    diwali: ['#FF7A3D', '#C0392B'],
+    xmas:   ['#1F8A57', '#C0392B'],
+    party:  ['#8E5CF7', '#FF6F61'],
+  };
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    const canvas = document.getElementById('printCanvas');
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+
+    img.onload = () => {
+      const W = 900, H = 1200, borderSize = selectedFrame === 'none' ? 0 : 40;
+      canvas.width = W; canvas.height = H;
+
+      // border background
+      if (borderSize){
+        const [c1, c2] = FRAME_COLORS[selectedFrame];
+        const grad = ctx.createLinearGradient(0,0,W,H);
+        grad.addColorStop(0, c1); grad.addColorStop(1, c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0,0,W,H);
+      } else {
+        ctx.fillStyle = '#0f0820';
+        ctx.fillRect(0,0,W,H);
+      }
+
+      // photo (cover-fit inside the border)
+      const stripH = 70;
+      const innerX = borderSize, innerY = borderSize;
+      const innerW = W - borderSize*2, innerH = H - borderSize*2 - stripH;
+      const scale = Math.max(innerW / img.width, innerH / img.height);
+      const sw = innerW / scale, sh = innerH / scale;
+      const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh, innerX, innerY, innerW, innerH);
+
+      // bottom strip: hotel name + date/time
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.fillRect(innerX, innerY + innerH, innerW, stripH);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '600 30px Arial';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(hotel.display, innerX + 20, innerY + innerH + stripH/2);
+      const now = new Date();
+      const dateStr = now.toLocaleDateString() + '  ' + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      ctx.font = '400 22px Arial';
+      const textWidth = ctx.measureText(dateStr).width;
+      ctx.fillText(dateStr, innerX + innerW - textWidth - 20, innerY + innerH + stripH/2);
+
+      const finalDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+
+      fetch('/api/print', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ hotel: hotel.key, imageDataUrl: finalDataUrl })
+      })
+      .then(r => r.json())
+      .then(() => goTo('printed'))
+      .catch(() => goTo('printed')); // dummy-save demo: proceed regardless
+    };
+    img.src = uploadedImageDataUrl;
+  });
+
+})();
+</script>
+
+</body>
+</html>
