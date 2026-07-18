@@ -20,7 +20,7 @@ app.use('/uploads', express.static(UPLOAD_DIR));
 
 // ---------- filename helper: hotelname-YYYYMMDD-HHmmss.jpg ----------
 function buildFilename(hotel, suffix) {
-  const safeHotel = (hotel || 'demo').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const safeHotel = (hotel || 'itc').toLowerCase().replace(/[^a-z0-9]/g, '');
   const now = new Date();
   const pad = (n) => String(n).padStart(2, '0');
   const date = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
@@ -33,7 +33,7 @@ function buildFilename(hotel, suffix) {
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, UPLOAD_DIR),
   filename: (req, file, cb) => {
-    const hotel = req.query.hotel || req.body.hotel || 'demo';
+    const hotel = req.query.hotel || req.body.hotel || 'itc';
     cb(null, buildFilename(hotel, 'original'));
   }
 });

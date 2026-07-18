@@ -186,7 +186,7 @@
 <body>
 
 <header>
-  <div class="brand-line"><span class="hotel" id="hotelNameHeader">Demo</span> - WINPY Photobooth</div>
+  <div class="brand-line"><span class="hotel" id="hotelNameHeader">ITC Hotels</span> - WINPY Photobooth</div>
   <div class="sub">Create · Preserve · Cherish</div>
 </header>
 
@@ -196,7 +196,7 @@
   <div class="step active" id="step-welcome">
     <div class="welcome-emoji">📸</div>
     <div class="welcome-title display" id="welcomeTitle">Create Your Memory</div>
-    <p class="welcome-text">You're at the <strong id="welcomeHotel">Demo</strong> Photobooth. Upload a photo from your gallery and we'll help you turn it into a keepsake to take home.</p>
+    <p class="welcome-text">You're at the <strong id="welcomeHotel">ITC Hotels</strong> Photobooth. Upload a photo from your gallery and we'll help you turn it into a keepsake to take home.</p>
     <button class="btn btn-primary" id="pickPhotoBtn">📁 Upload Photo from Gallery</button>
     <input type="file" id="fileInput" accept="image/*">
   </div>
@@ -255,13 +255,13 @@
   <div class="step" id="step-printed">
     <div class="print-emoji">🖼️</div>
     <div class="success-title display">Printed!</div>
-    <p class="success-text">Your memory is safely preserved with <strong id="printedHotel">Demo</strong>. 💛</p>
+    <p class="success-text">Your memory is safely preserved with <strong id="printedHotel">ITC Hotels</strong>. 💛</p>
     <button class="btn btn-ghost" id="startOverBtn">↺ Start Over</button>
   </div>
 
 </div>
 
-<footer id="footerTag">WINPY Photobooth · Demo</footer>
+<footer id="footerTag">WINPY Photobooth · ITC Hotels</footer>
 
 <canvas id="printCanvas"></canvas>
 
@@ -272,7 +272,7 @@
   // Resolve hotel name from subdomain (e.g. itc.trustwork.com -> "itc")
   // Falls back to ?hotel= query param for local testing.
   // ---------------------------------------------------------------
-  const KNOWN_NAMES = { itc: 'ITC', cisco: 'CISCO', ashoka: 'Ashoka', minda: 'Minda' };
+  const KNOWN_NAMES = { itc: 'ITC Hotels', cisco: 'CISCO', ashoka: 'Ashoka', minda: 'Minda' };
 
   function resolveHotel(){
     const host = window.location.hostname;
@@ -283,7 +283,7 @@
       const params = new URLSearchParams(window.location.search);
       key = params.get('hotel');
     }
-    key = (key || 'demo').toLowerCase();
+    key = (key || 'itc').toLowerCase();
     const display = KNOWN_NAMES[key] || (key.charAt(0).toUpperCase() + key.slice(1));
     return { key, display };
   }
